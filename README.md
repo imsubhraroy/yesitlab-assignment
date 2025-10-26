@@ -1,61 +1,201 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel User Management System - Installation Guide
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Requirements
+- PHP >= 8.1
+- Composer
+- MySQL/MariaDB
+- Node.js & NPM (optional for Tailwind)
 
-## About Laravel
+## Installation Steps
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### 1. Create Laravel Project (if not already created)
+```bash
+composer create-project laravel/laravel user-management
+cd user-management
+```
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 2. Database Configuration
+Edit `.env` file:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=user_management
+DB_USERNAME=root
+DB_PASSWORD=your_password
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 3. Create Database
+```bash
+mysql -u root -p
+CREATE DATABASE user_management;
+exit;
+```
 
-## Learning Laravel
+### 4. Install GetID3 Library for Audio Length
+Download getID3 from: https://github.com/JamesHeinrich/getID3
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Extract and place the `getid3` folder in `app/Helpers/getid3/`
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Or use Composer:
+```bash
+composer require james-heinrich/getid3
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+If using composer, update the UserController.php audio length method:
+```php
+// Change this line:
+require_once(app_path('Helpers/getid3/getid3.php'));
 
-## Laravel Sponsors
+// To this:
+use getID3;
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 5. Create Storage Link
+```bash
+php artisan storage:link
+```
 
-### Premium Partners
+### 6. Run Migrations
+```bash
+php artisan migrate
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 7. Start Development Server
+```bash
+php artisan serve
+```
 
-## Contributing
+Visit: http://localhost:8000
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## File Structure
 
-## Code of Conduct
+```
+app/
+├── Http/Controllers/UserController.php
+├── Models/User.php
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+database/migrations/
+└── xxxx_create_users_table.php
 
-## Security Vulnerabilities
+resources/views/
+├── layouts/layout.blade.php
+└── users/
+    ├── index.blade.php
+    ├── create.blade.php
+    └── edit.blade.php
+├── audio-length.blade.php
+└── calculate-distance.blade.php
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+routes/web.php
+```
 
-## License
+## Features Implemented
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 1. User CRUD Operations ✓
+- **Create**: Add new users with validation
+- **Read**: Display users in a table with pagination
+- **Update**: Edit existing user details
+- **Delete**: Remove users with confirmation
+- **Export**: Download all users as CSV
+
+### 2. Form Validations ✓
+- **Name**: Only letters (a-z, A-Z) and spaces
+- **Email**: Valid email format with uniqueness check
+- **Mobile**: Exactly 10 digits (0-9)
+- **Profile Pic**: PNG, JPG, JPEG only
+- **Password**: Minimum 6 characters, hashed storage
+
+### 3. Audio Length Calculator ✓
+- Upload audio files (MP3, WAV, OGG, M4A, AAC)
+- Calculate and display play time
+- Shows duration in minutes:seconds format
+
+### 4. Distance Calculator ✓
+- Input two locations (latitude, longitude)
+- Uses Haversine formula for accurate distance
+- Displays results in kilometers and miles
+
+## Usage
+
+### Adding a User
+1. Click "Add New User" button
+2. Fill in all required fields
+3. Upload profile picture (image preview available)
+4. Click "Create User"
+
+### Editing a User
+1. Click "Edit" next to any user
+2. Modify fields as needed
+3. Upload new profile picture (optional)
+4. Update password (optional)
+5. Click "Update User"
+
+### Deleting a User
+1. Click "Delete" next to any user
+2. Confirm deletion in popup
+3. User and their profile picture will be removed
+
+### Exporting Users
+1. Click "Export CSV" button
+2. CSV file will download automatically with all user data
+
+### Audio Length
+1. Click "Choose File" in Audio Length Calculator section
+2. Select an audio file
+3. Click "Calculate Length"
+4. Duration will be displayed below
+
+### Distance Calculator
+1. Enter latitude and longitude for two locations
+2. Click "Calculate Distance"
+3. Distance in km and miles will be displayed
+
+## Notes
+- Profile pictures are stored in `storage/app/public/profile_pics/`
+- All passwords are hashed using bcrypt
+- Form validations work on both client and server side
+- Responsive design using Tailwind CSS
+- Success/error messages auto-hide after 5 seconds
+
+## Testing Examples
+
+### Audio Length Test
+- Upload any MP3/WAV file
+- Expected: Shows duration like "3:45" (3 minutes 45 seconds)
+
+### Distance Calculator Test
+Example coordinates:
+- New York: Lat 40.7128, Lng -74.0060
+- Los Angeles: Lat 34.0522, Lng -118.2437
+- Expected: ~3944 km or ~2451 miles
+
+## Troubleshooting
+
+### Profile picture not displaying
+```bash
+php artisan storage:link
+```
+
+### Audio length not working
+- Ensure getID3 library is installed
+- Check file upload limits in php.ini
+
+### Permission denied errors
+```bash
+chmod -R 775 storage bootstrap/cache
+chown -R www-data:www-data storage bootstrap/cache
+```
+
+### Database connection issues
+- Verify `.env` database credentials
+- Ensure MySQL service is running
+- Check database exists
+
+## Time Estimation
+- User CRUD with validation: ~3 hours ✓
+- Audio length function: ~1 hour ✓
+- Distance calculator function: ~1 hour ✓
+- **Total**: ~5 hours
+
+All requirements have been successfully implemented!
